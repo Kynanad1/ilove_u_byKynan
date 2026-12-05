@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animated Heart</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        width: min(100vw, 100vh);
+        height: min(100vw, 100vh);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" width="800" height="800"></canvas>
+    <script>
+      const c = document.getElementById("c");
+      const ctx = c.getContext("2d");
+      const N = 240,
+        outerScale = 20,
+        innerScale = 3.5,
+        steps = 25;
+      const outerColor = [1.0, 0.45, 0.65],
+        innerColor = [0.25, 0.02, 0.12];
+
+      const hx = (a) => 16 * Math.pow(Math.sin(a), 3);
+      const hy = (a) =>
+        13 * Math.cos(a) -
+        5 * Math.cos(2 * a) -
+        2 * Math.cos(3 * a) -
+        Math.cos(4 * a);
+      const grad = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+      const rgb = (col) =>
+        `rgb(${col.map((v) => Math.round(v * 255)).join(",")})`;
+      const X = (x) => 400 + x,
+        Y = (y) => 400 - y;
+
+      let i = 0;
+      function drawLine(k) {
+        const a = (2 * Math.PI * k) / N;
+        const x = hx(a),
+          y = hy(a);
+        const sx = x * outerScale,
+          sy = y * outerScale;
+        const ex = x * innerScale,
+          ey = y * innerScale;
+        let px = sx,
+          py = sy;
+        for (let j = 1; j <= steps; j++) {
+          const f = j / steps;
+          const nx = sx + (ex - sx) * f,
+            ny = sy + (ey - sy) * f;
+          ctx.strokeStyle = rgb(grad(outerColor, innerColor, f));
+          ctx.beginPath();
+          ctx.moveTo(X(px), Y(py));
+          ctx.lineTo(X(nx), Y(ny));
+          ctx.stroke();
+          px = nx;
+          py = ny;
+        }
+      }
+
+      function loop() {
+        for (let n = 0; n < 2 && i < N; n++, i++) drawLine(i);
+        if (i < N) requestAnimationFrame(loop);
+      }
+
+      function start() {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, 800, 800);
+        ctx.lineWidth = 1.2;
+        i = 0;
+        loop();
+      }
+      c.addEventListener("click", start);
+      start();
+    </script>
+  </body>
+</html>
